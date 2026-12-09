@@ -58,8 +58,10 @@ function toggleFAQ(element) {
 }
 
 // ========== GSAP ANIMATIONS ==========
-if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
+if (typeof gsap !== 'undefined') {
+  if (typeof ScrollTrigger !== 'undefined') {
+    gsap.registerPlugin(ScrollTrigger);
+  }
 
   // Hero animations - stagger animation on load
   gsap.to('.animate', {
@@ -70,51 +72,10 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
     ease: 'power3.out'
   });
 
-  // Navbar animation
-  gsap.from('.navbar', {
-    y: -50,
-    opacity: 0,
-    duration: 0.8
-  });
-
-  // Trust cards animation
-  gsap.from('.trust-card', {
-    opacity: 0,
-    y: 25,
-    duration: 0.6,
-    stagger: 0.1,
-    scrollTrigger: {
-      trigger: '.trust-grid',
-      start: 'top 95%',
-      toggleActions: 'play none none none'
-    }
-  });
-
-  // How It Works steps animation
-  gsap.from('.step', {
-    opacity: 0,
-    y: 25,
-    duration: 0.6,
-    stagger: 0.12,
-    scrollTrigger: {
-      trigger: '.steps-container',
-      start: 'top 95%',
-      toggleActions: 'play none none none'
-    }
-  });
-
-  // Section title animations
-  gsap.utils.toArray('.section-title').forEach((title) => {
-    gsap.from(title, {
-      opacity: 0,
-      y: 25,
-      duration: 0.6,
-      scrollTrigger: {
-        trigger: title,
-        start: 'top 95%',
-        toggleActions: 'play none none none'
-      }
-    });
+  // Ensure all cards and titles are always 100% visible (no blank scroll traps)
+  gsap.set('.animate-card, .section-title, .service-card, .pricing-card, .testimonial-card, .result-card, .faq-item, .step, .trust-card', {
+    opacity: 1,
+    clearProps: 'transform'
   });
 
   // Stats counter animation (preserves commas, +, and %)
@@ -130,11 +91,6 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
       ease: 'power2.out',
       onUpdate: () => {
         stat.textContent = Math.round(counter.val).toLocaleString() + suffix;
-      },
-      scrollTrigger: {
-        trigger: stat,
-        start: 'top 95%',
-        toggleActions: 'play none none none'
       }
     });
   });
@@ -158,71 +114,6 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
     });
   });
 
-  // Service cards animation
-  gsap.from('.service-card', {
-    opacity: 0,
-    y: 25,
-    duration: 0.6,
-    stagger: 0.15,
-    scrollTrigger: {
-      trigger: '.services-grid',
-      start: 'top 95%',
-      toggleActions: 'play none none none'
-    }
-  });
-
-  // Pricing cards animation
-  gsap.from('.pricing-card', {
-    opacity: 0,
-    y: 25,
-    duration: 0.6,
-    stagger: 0.12,
-    scrollTrigger: {
-      trigger: '.pricing-grid',
-      start: 'top 95%',
-      toggleActions: 'play none none none'
-    }
-  });
-
-  // Testimonial cards animation
-  gsap.from('.testimonial-card', {
-    opacity: 0,
-    y: 25,
-    duration: 0.6,
-    stagger: 0.12,
-    scrollTrigger: {
-      trigger: '.testimonials-grid',
-      start: 'top 95%',
-      toggleActions: 'play none none none'
-    }
-  });
-
-  // Results cards animation
-  gsap.from('.result-card', {
-    opacity: 0,
-    y: 25,
-    duration: 0.6,
-    stagger: 0.15,
-    scrollTrigger: {
-      trigger: '.results-grid',
-      start: 'top 95%',
-      toggleActions: 'play none none none'
-    }
-  });
-
-  // FAQ items animation
-  gsap.from('.faq-item', {
-    opacity: 0,
-    x: -20,
-    duration: 0.5,
-    stagger: 0.08,
-    scrollTrigger: {
-      trigger: '.faq-container',
-      start: 'top 95%',
-      toggleActions: 'play none none none'
-    }
-  });
-
   // Button hover animations
   gsap.utils.toArray('.btn').forEach((button) => {
     button.addEventListener('mouseenter', () => {
@@ -241,18 +132,10 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
       });
     });
   });
-
-  // Animated text reveal on load
-  gsap.to('.hero-title', {
-    opacity: 1,
-    duration: 1.2,
-    ease: 'power3.out'
-  });
 }
 
 // ========== SCROLL EFFECTS ==========
 
-// Navbar scroll effect
 let lastScrollTop = 0;
 const navbar = document.querySelector('.navbar');
 
@@ -322,9 +205,6 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
 window.addEventListener('load', () => {
   if (typeof gsap !== 'undefined') {
     gsap.globalTimeline.timeScale(1);
-    if (typeof ScrollTrigger !== 'undefined') {
-      ScrollTrigger.refresh();
-    }
   }
   document.body.classList.add('loaded');
 });
