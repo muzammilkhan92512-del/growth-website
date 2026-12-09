@@ -77,15 +77,28 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
     duration: 0.8
   });
 
-  // Trust cards & How It Works steps animation
-  gsap.from('.trust-card, .step', {
+  // Trust cards animation
+  gsap.from('.trust-card', {
     opacity: 0,
-    y: 30,
-    duration: 0.8,
-    stagger: 0.12,
+    y: 25,
+    duration: 0.6,
+    stagger: 0.1,
     scrollTrigger: {
       trigger: '.trust-grid',
-      start: 'top 80%',
+      start: 'top 95%',
+      toggleActions: 'play none none none'
+    }
+  });
+
+  // How It Works steps animation
+  gsap.from('.step', {
+    opacity: 0,
+    y: 25,
+    duration: 0.6,
+    stagger: 0.12,
+    scrollTrigger: {
+      trigger: '.steps-container',
+      start: 'top 95%',
       toggleActions: 'play none none none'
     }
   });
@@ -94,11 +107,11 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
   gsap.utils.toArray('.section-title').forEach((title) => {
     gsap.from(title, {
       opacity: 0,
-      y: 30,
-      duration: 0.8,
+      y: 25,
+      duration: 0.6,
       scrollTrigger: {
         trigger: title,
-        start: 'top 80%',
+        start: 'top 95%',
         toggleActions: 'play none none none'
       }
     });
@@ -120,7 +133,7 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
       },
       scrollTrigger: {
         trigger: stat,
-        start: 'top 85%',
+        start: 'top 95%',
         toggleActions: 'play none none none'
       }
     });
@@ -148,12 +161,12 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
   // Service cards animation
   gsap.from('.service-card', {
     opacity: 0,
-    y: 40,
-    duration: 0.8,
-    stagger: 0.2,
+    y: 25,
+    duration: 0.6,
+    stagger: 0.15,
     scrollTrigger: {
       trigger: '.services-grid',
-      start: 'top 80%',
+      start: 'top 95%',
       toggleActions: 'play none none none'
     }
   });
@@ -161,12 +174,12 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
   // Pricing cards animation
   gsap.from('.pricing-card', {
     opacity: 0,
-    y: 40,
-    duration: 0.8,
-    stagger: 0.15,
+    y: 25,
+    duration: 0.6,
+    stagger: 0.12,
     scrollTrigger: {
       trigger: '.pricing-grid',
-      start: 'top 80%',
+      start: 'top 95%',
       toggleActions: 'play none none none'
     }
   });
@@ -174,12 +187,12 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
   // Testimonial cards animation
   gsap.from('.testimonial-card', {
     opacity: 0,
-    y: 40,
-    duration: 0.8,
-    stagger: 0.15,
+    y: 25,
+    duration: 0.6,
+    stagger: 0.12,
     scrollTrigger: {
       trigger: '.testimonials-grid',
-      start: 'top 80%',
+      start: 'top 95%',
       toggleActions: 'play none none none'
     }
   });
@@ -187,12 +200,12 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
   // Results cards animation
   gsap.from('.result-card', {
     opacity: 0,
-    y: 40,
-    duration: 0.8,
-    stagger: 0.2,
+    y: 25,
+    duration: 0.6,
+    stagger: 0.15,
     scrollTrigger: {
       trigger: '.results-grid',
-      start: 'top 80%',
+      start: 'top 95%',
       toggleActions: 'play none none none'
     }
   });
@@ -200,12 +213,12 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
   // FAQ items animation
   gsap.from('.faq-item', {
     opacity: 0,
-    x: -30,
-    duration: 0.6,
-    stagger: 0.1,
+    x: -20,
+    duration: 0.5,
+    stagger: 0.08,
     scrollTrigger: {
       trigger: '.faq-container',
-      start: 'top 80%',
+      start: 'top 95%',
       toggleActions: 'play none none none'
     }
   });
@@ -250,16 +263,13 @@ if (navbar) {
     const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
 
     if (scrollTop > lastScrollTop && scrollTop > 80) {
-      // Scrolling down past top area
       navbar.style.transform = 'translateY(-100%)';
     } else {
-      // Scrolling up or near top
       navbar.style.transform = 'translateY(0)';
     }
 
     lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
 
-    // Add shadow to navbar on scroll
     if (scrollTop > 50) {
       navbar.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.3)';
     } else {
@@ -270,7 +280,6 @@ if (navbar) {
 
 // ========== PARALLAX EFFECT ==========
 
-// Parallax scroll effect for hero overlay
 const heroOverlay = document.querySelector('.hero-overlay');
 
 window.addEventListener('scroll', () => {
@@ -283,7 +292,6 @@ window.addEventListener('scroll', () => {
 
 // ========== PERFORMANCE OPTIMIZATION ==========
 
-// Lazy load images (if added in future)
 if ('IntersectionObserver' in window) {
   const imageObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
@@ -299,7 +307,6 @@ if ('IntersectionObserver' in window) {
 
 // ========== EVENT LISTENERS ==========
 
-// Smooth scroll for anchor links
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
   anchor.addEventListener('click', function (e) {
     e.preventDefault();
@@ -312,17 +319,18 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
 
 // ========== PAGE LOAD ==========
 
-// Initialize on page load
 window.addEventListener('load', () => {
   if (typeof gsap !== 'undefined') {
     gsap.globalTimeline.timeScale(1);
+    if (typeof ScrollTrigger !== 'undefined') {
+      ScrollTrigger.refresh();
+    }
   }
   document.body.classList.add('loaded');
 });
 
 // ========== ADDITIONAL UTILITIES ==========
 
-// Track user interactions for analytics (optional)
 let interactionCount = 0;
 
 document.addEventListener('click', (e) => {
