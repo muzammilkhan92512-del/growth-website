@@ -10,19 +10,34 @@ function scrollToSection(sectionId) {
 
 // Scroll to contact section
 function scrollToContact() {
-  document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+  const contact = document.getElementById('contact');
+  if (contact) {
+    contact.scrollIntoView({ behavior: 'smooth' });
+  }
 }
 
 // Open WhatsApp
 function openWhatsApp() {
-  window.open('https://wa.me/923201292512', '_blank');
+  window.open('https://wa.me/923201292512', '_blank', 'noopener,noreferrer');
 }
 
 // Mobile menu toggle
 function toggleMenu() {
   const navLinks = document.querySelector('.nav-links');
-  navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+  if (navLinks) {
+    navLinks.classList.toggle('active');
+  }
 }
+
+// Close mobile menu when a nav link or CTA button is clicked
+document.querySelectorAll('.nav-links a, .nav-links button').forEach((item) => {
+  item.addEventListener('click', () => {
+    const navLinks = document.querySelector('.nav-links');
+    if (navLinks) {
+      navLinks.classList.remove('active');
+    }
+  });
+});
 
 // FAQ Toggle
 function toggleFAQ(element) {
@@ -30,7 +45,7 @@ function toggleFAQ(element) {
   const toggle = element.querySelector('.faq-toggle');
 
   // Close all other FAQs
-  document.querySelectorAll('.faq-answer').forEach(item => {
+  document.querySelectorAll('.faq-answer').forEach((item) => {
     if (item !== answer) {
       item.classList.remove('open');
       item.previousElementSibling.querySelector('.faq-toggle').classList.remove('open');
@@ -43,152 +58,184 @@ function toggleFAQ(element) {
 }
 
 // ========== GSAP ANIMATIONS ==========
+if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
 
-// Initialize ScrollTrigger
-gsap.registerPlugin(ScrollTrigger);
-
-// Hero animations - stagger animation on load
-gsap.to('.animate', {
-  opacity: 1,
-  y: 0,
-  duration: 1,
-  stagger: 0.15,
-  ease: 'power3.out'
-});
-
-// Navbar animation
-gsap.from('.navbar', {
-  y: -50,
-  opacity: 0,
-  duration: 0.8
-});
-
-// Animate cards on scroll
-gsap.utils.toArray('.animate-card').forEach((element) => {
-  gsap.to(element, {
+  // Hero animations - stagger animation on load
+  gsap.to('.animate', {
     opacity: 1,
     y: 0,
-    duration: 0.8,
-    scrollTrigger: {
-      trigger: element,
-      start: 'top 80%',
-      toggleActions: 'play none none none'
-    }
+    duration: 1,
+    stagger: 0.15,
+    ease: 'power3.out'
   });
-});
 
-// Section title animations
-gsap.utils.toArray('.section-title').forEach((title) => {
-  gsap.from(title, {
+  // Navbar animation
+  gsap.from('.navbar', {
+    y: -50,
+    opacity: 0,
+    duration: 0.8
+  });
+
+  // Trust cards & How It Works steps animation
+  gsap.from('.trust-card, .step', {
     opacity: 0,
     y: 30,
     duration: 0.8,
+    stagger: 0.12,
     scrollTrigger: {
-      trigger: title,
+      trigger: '.trust-grid',
       start: 'top 80%',
       toggleActions: 'play none none none'
     }
   });
-});
 
-// Stats counter animation
-gsap.utils.toArray('.stat h3').forEach((stat) => {
-  let targetValue = parseInt(stat.innerText);
-  gsap.to(stat, {
-    textContent: targetValue,
-    duration: 2,
-    snap: { textContent: 1 },
+  // Section title animations
+  gsap.utils.toArray('.section-title').forEach((title) => {
+    gsap.from(title, {
+      opacity: 0,
+      y: 30,
+      duration: 0.8,
+      scrollTrigger: {
+        trigger: title,
+        start: 'top 80%',
+        toggleActions: 'play none none none'
+      }
+    });
+  });
+
+  // Stats counter animation (preserves commas, +, and %)
+  gsap.utils.toArray('.stat h3').forEach((stat) => {
+    const rawText = stat.innerText.trim();
+    const numericTarget = parseInt(rawText.replace(/,/g, ''), 10);
+    const suffix = rawText.replace(/[0-9,]/g, '');
+    const counter = { val: 0 };
+
+    gsap.to(counter, {
+      val: numericTarget,
+      duration: 2,
+      ease: 'power2.out',
+      onUpdate: () => {
+        stat.textContent = Math.round(counter.val).toLocaleString() + suffix;
+      },
+      scrollTrigger: {
+        trigger: stat,
+        start: 'top 85%',
+        toggleActions: 'play none none none'
+      }
+    });
+  });
+
+  // Trust cards hover effect
+  gsap.utils.toArray('.trust-card').forEach((card) => {
+    card.addEventListener('mouseenter', () => {
+      gsap.to(card, {
+        duration: 0.3,
+        boxShadow: '0 20px 50px rgba(255, 215, 0, 0.1)',
+        ease: 'power2.out'
+      });
+    });
+
+    card.addEventListener('mouseleave', () => {
+      gsap.to(card, {
+        duration: 0.3,
+        boxShadow: 'none',
+        ease: 'power2.out'
+      });
+    });
+  });
+
+  // Service cards animation
+  gsap.from('.service-card', {
+    opacity: 0,
+    y: 40,
+    duration: 0.8,
+    stagger: 0.2,
     scrollTrigger: {
-      trigger: stat,
+      trigger: '.services-grid',
       start: 'top 80%',
       toggleActions: 'play none none none'
     }
   });
-});
 
-// Trust cards hover effect
-gsap.utils.toArray('.trust-card').forEach((card) => {
-  card.addEventListener('mouseenter', () => {
-    gsap.to(card, {
-      duration: 0.3,
-      boxShadow: '0 20px 50px rgba(255, 215, 0, 0.1)',
-      ease: 'power2.out'
+  // Pricing cards animation
+  gsap.from('.pricing-card', {
+    opacity: 0,
+    y: 40,
+    duration: 0.8,
+    stagger: 0.15,
+    scrollTrigger: {
+      trigger: '.pricing-grid',
+      start: 'top 80%',
+      toggleActions: 'play none none none'
+    }
+  });
+
+  // Testimonial cards animation
+  gsap.from('.testimonial-card', {
+    opacity: 0,
+    y: 40,
+    duration: 0.8,
+    stagger: 0.15,
+    scrollTrigger: {
+      trigger: '.testimonials-grid',
+      start: 'top 80%',
+      toggleActions: 'play none none none'
+    }
+  });
+
+  // Results cards animation
+  gsap.from('.result-card', {
+    opacity: 0,
+    y: 40,
+    duration: 0.8,
+    stagger: 0.2,
+    scrollTrigger: {
+      trigger: '.results-grid',
+      start: 'top 80%',
+      toggleActions: 'play none none none'
+    }
+  });
+
+  // FAQ items animation
+  gsap.from('.faq-item', {
+    opacity: 0,
+    x: -30,
+    duration: 0.6,
+    stagger: 0.1,
+    scrollTrigger: {
+      trigger: '.faq-container',
+      start: 'top 80%',
+      toggleActions: 'play none none none'
+    }
+  });
+
+  // Button hover animations
+  gsap.utils.toArray('.btn').forEach((button) => {
+    button.addEventListener('mouseenter', () => {
+      gsap.to(button, {
+        duration: 0.2,
+        scale: 1.05,
+        ease: 'power2.out'
+      });
+    });
+
+    button.addEventListener('mouseleave', () => {
+      gsap.to(button, {
+        duration: 0.2,
+        scale: 1,
+        ease: 'power2.out'
+      });
     });
   });
-  
-  card.addEventListener('mouseleave', () => {
-    gsap.to(card, {
-      duration: 0.3,
-      boxShadow: 'none',
-      ease: 'power2.out'
-    });
+
+  // Animated text reveal on load
+  gsap.to('.hero-title', {
+    opacity: 1,
+    duration: 1.2,
+    ease: 'power3.out'
   });
-});
-
-// Service cards animation
-gsap.from('.service-card', {
-  opacity: 0,
-  y: 40,
-  duration: 0.8,
-  stagger: 0.2,
-  scrollTrigger: {
-    trigger: '.services-grid',
-    start: 'top 80%',
-    toggleActions: 'play none none none'
-  }
-});
-
-// Pricing cards animation
-gsap.from('.pricing-card', {
-  opacity: 0,
-  y: 40,
-  duration: 0.8,
-  stagger: 0.15,
-  scrollTrigger: {
-    trigger: '.pricing-grid',
-    start: 'top 80%',
-    toggleActions: 'play none none none'
-  }
-});
-
-// Testimonial cards animation
-gsap.from('.testimonial-card', {
-  opacity: 0,
-  y: 40,
-  duration: 0.8,
-  stagger: 0.15,
-  scrollTrigger: {
-    trigger: '.testimonials-grid',
-    start: 'top 80%',
-    toggleActions: 'play none none none'
-  }
-});
-
-// Results cards animation
-gsap.from('.result-card', {
-  opacity: 0,
-  y: 40,
-  duration: 0.8,
-  stagger: 0.2,
-  scrollTrigger: {
-    trigger: '.results-grid',
-    start: 'top 80%',
-    toggleActions: 'play none none none'
-  }
-});
-
-// FAQ items animation
-gsap.from('.faq-item', {
-  opacity: 0,
-  x: -30,
-  duration: 0.6,
-  stagger: 0.1,
-  scrollTrigger: {
-    trigger: '.faq-container',
-    start: 'top 80%',
-    toggleActions: 'play none none none'
-  }
-});
+}
 
 // ========== SCROLL EFFECTS ==========
 
@@ -196,49 +243,30 @@ gsap.from('.faq-item', {
 let lastScrollTop = 0;
 const navbar = document.querySelector('.navbar');
 
-window.addEventListener('scroll', () => {
-  let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+if (navbar) {
+  navbar.style.transition = 'transform 0.3s ease, box-shadow 0.3s ease';
 
-  if (scrollTop > lastScrollTop) {
-    // Scrolling down
-    navbar.style.transform = 'translateY(-100%)';
-  } else {
-    // Scrolling up
-    navbar.style.transform = 'translateY(0)';
-  }
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
 
-  lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+    if (scrollTop > lastScrollTop && scrollTop > 80) {
+      // Scrolling down past top area
+      navbar.style.transform = 'translateY(-100%)';
+    } else {
+      // Scrolling up or near top
+      navbar.style.transform = 'translateY(0)';
+    }
 
-  // Add shadow to navbar on scroll
-  if (scrollTop > 50) {
-    navbar.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.3)';
-  } else {
-    navbar.style.boxShadow = 'none';
-  }
-});
+    lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
 
-navbar.style.transition = 'transform 0.3s ease, box-shadow 0.3s ease';
-
-// ========== BUTTON HOVER EFFECTS ==========
-
-// Button hover animations
-gsap.utils.toArray('.btn').forEach((button) => {
-  button.addEventListener('mouseenter', () => {
-    gsap.to(button, {
-      duration: 0.2,
-      scale: 1.05,
-      ease: 'power2.out'
-    });
+    // Add shadow to navbar on scroll
+    if (scrollTop > 50) {
+      navbar.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.3)';
+    } else {
+      navbar.style.boxShadow = 'none';
+    }
   });
-
-  button.addEventListener('mouseleave', () => {
-    gsap.to(button, {
-      duration: 0.2,
-      scale: 1,
-      ease: 'power2.out'
-    });
-  });
-});
+}
 
 // ========== PARALLAX EFFECT ==========
 
@@ -253,21 +281,12 @@ window.addEventListener('scroll', () => {
   }
 });
 
-// ========== TEXT REVEAL ANIMATION ==========
-
-// Animated text reveal on load
-gsap.to('.hero-title', {
-  opacity: 1,
-  duration: 1.2,
-  ease: 'power3.out'
-});
-
 // ========== PERFORMANCE OPTIMIZATION ==========
 
 // Lazy load images (if added in future)
 if ('IntersectionObserver' in window) {
   const imageObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach(entry => {
+    entries.forEach((entry) => {
       if (entry.isIntersecting) {
         entry.target.style.backgroundImage = entry.target.getAttribute('data-bg');
         observer.unobserve(entry.target);
@@ -275,13 +294,13 @@ if ('IntersectionObserver' in window) {
     });
   });
 
-  document.querySelectorAll('[data-bg]').forEach(img => imageObserver.observe(img));
+  document.querySelectorAll('[data-bg]').forEach((img) => imageObserver.observe(img));
 }
 
 // ========== EVENT LISTENERS ==========
 
 // Smooth scroll for anchor links
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
   anchor.addEventListener('click', function (e) {
     e.preventDefault();
     const target = document.querySelector(this.getAttribute('href'));
@@ -295,10 +314,9 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 
 // Initialize on page load
 window.addEventListener('load', () => {
-  // Preload animations
-  gsap.globalTimeline.timeScale(1);
-
-  // Add loaded class for transitions
+  if (typeof gsap !== 'undefined') {
+    gsap.globalTimeline.timeScale(1);
+  }
   document.body.classList.add('loaded');
 });
 
